@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Welcome!{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        {% block stylesheets %}
+            <link rel="stylesheet" href="/style.css">
+        {% endblock %}
+    </head>
+    <body>
+        {% if app.flashes %}
+            <div id="flash-messages" class="flash-messages" role="status" aria-live="polite">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label == 'error' ? 'danger' : label }}" role="alert">
+                            <span class="alert-message">{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Fermer la notification">×</button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if not app.user %}
+            {% include 'components/login_modal.html.twig' %}
+        {% endif %}
+
+        {% block body %}{% endblock %}
+
+        {% block javascripts %}
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js" integrity="sha512-3UkgJbE0Zf8YBB7ojtD4AfDsSh/McXxlZLtA5qQ5G5kpZs5l14J+xToPSm0p1wMQ/UylL7ZR0zt6wImnT7bY6w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            <script src="/p5-effects.js"></script>
+            <script src="/js/site-common.js"></script>
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </body>
+</html>

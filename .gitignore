@@ -8,3 +8,24 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+# Local temporary/dump files
+/cookiejar.txt
+/cookiejar2.txt
+/response_login.txt
+/login_view.html
+/reservation_response.html
+/mysql_data/
+/idbaali/
+/idbaali.worktrees/
+

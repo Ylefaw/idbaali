@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Messagerie{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/messageriestyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="messagerie-layout">
+                <aside class="conversations-panel">
+                    <h2>Mes conversations</h2>
+                    {% if conversations is empty %}
+                        <p class="empty-msg">Aucune conversation.</p>
+                    {% else %}
+                        <ul class="conv-list">
+                            {% for conv in conversations %}
+                                {% set other = conv.participant1.id == app.user.id ? conv.participant2 : conv.participant1 %}
+                                <li class="{% if activeConversation and activeConversation.id == conv.id %}active{% endif %}">
+                                    <a href="{{ path('app_messagerie_conversation', {id: conv.id}) }}">
+                                        <span class="conv-name">{{ other.pseudonyme }}</span>
+                                        {% if conv.offre %}
+                                            <span class="conv-offre">{{ conv.offre.titre }}</span>
+                                        {% endif %}
+                                        <span class="conv-date">{{ conv.updatedAt|date('d/m/Y H:i') }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </aside>
+
+                <section class="messages-panel">
+                    {% if activeConversation %}
+                        {% set other = activeConversation.participant1.id == app.user.id ? activeConversation.participant2 : activeConversation.participant1 %}
+                        <div class="messages-header">
+                            <h2>{{ other.pseudonyme }} (@{{ other.nomUtilisateur }})</h2>
+                            {% if activeConversation.offre %}
+                                <p class="offre-ref">Offre : {{ activeConversation.offre.titre }}</p>
+                            {% endif %}
+                        </div>
+
+                        {% if pendingReservations is not empty %}
+                        <div class="validation-box">
+                            <p>Réservation en attente de validation :</p>
+                            {% for res in pendingReservations %}
+                                <form method="post" action="{{ path('app_offre_valider', {id: res.id}) }}">
+                                    <button type="submit" class="btn-submit-orange btn-small">Valider l'offre</button>
+                                </form>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="messages-thread">
+                            {% for msg in messages %}
+                                <div class="message-bubble {% if msg.expediteur.id == app.user.id %}sent{% else %}received{% endif %}">
+                                    <p>{{ msg.contenu }}</p>
+                                    <span class="msg-time">{{ msg.envoyeLe|date('d/m/Y H:i') }}</span>
+                                </div>
+                            {% else %}
+                                <p class="empty-msg">Aucun message. Envoyez le premier !</p>
+                            {% endfor %}
+                        </div>
+
+                        <form method="post" class="message-form">
+                            <textarea name="message_content" rows="2" placeholder="Écrivez votre message..." required></textarea>
+                            <button type="submit" class="btn-submit-orange">Envoyer</button>
+                        </form>
+                    {% else %}
+                        <div class="no-conversation">
+                            <p>Sélectionnez une conversation ou contactez un prestataire depuis la page <a href="{{ path('app_offres') }}">Offres</a>.</p>
+                        </div>
+                    {% endif %}
+                </section>
+            </div>
+        </main>
+    </div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Accueil{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/indexstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+
+        <header class="main-header">
+            <div class="header-container">
+                <button class="burger-menu" id="burgerBtn" aria-label="Ouvrir le menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="logo-container">
+                    <a href="{{ path('app_i_d_baali') }}"><img src="/media/Logo ID Baali.png" alt="ID Baali Logo" class="logo-img"></a>
+                </div>
+
+                <div class="header-actions">
+                    <a href="{{ path('app_faq') }}" class="action-icon question-icon">
+                        <img src="/media/question.png" alt="Aide">
+                    </a>
+
+                    <div class="language-selector" id="langSelector">
+                        <button class="lang-btn">FR <span class="arrow-down"></span></button>
+                        <div class="lang-dropdown">
+                            <a href="#" data-lang="en">EN</a>
+                            <a href="#" data-lang="fr" class="active">FR</a>
+                            <a href="#" data-lang="de">DE</a>
+                        </div>
+                    </div>
+
+                    {% if app.user %}
+                        <a href="{{ path('app_messagerie') }}" class="action-icon messagerie-icon" title="Messagerie">
+                            <img src="/media/messagerie.png" alt="Messagerie">
+                            {% if unread_messages_count is defined and unread_messages_count > 0 %}
+                                <span class="badge-notif">{{ unread_messages_count }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="/logout" class="logout-link">
+                            Déconnexion
+                            <span class="logout-email">{{ app.user.nomUtilisateur }}</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_signup') }}" class="action-icon user-icon">
+                            <img src="/media/utilisateur.png" alt="Compte">
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_offres') }}">Offres</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li><a href="{{ path('app_administration') }}" class="admin-link" style="color: #FF7F32 !important;">Administration</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="main-container">
+                <div class="welcome-banner">
+                    <p>Bienvenue sur le site de ID Baali !</p>
+                </div>
+
+                <a href="{{ path('app_reservation') }}" class="btn-reservation">Faire une réservation</a>
+
+                <div class="content-grid">
+                    <div class="text-block">
+                        <p>
+                            ID Baali est votre partenaire de confiance pour la gestion simplifiée de vos services numériques et événementiels. 
+                            Spécialistes de la prise en charge de rendez-vous et de l'organisation d'événements sur mesure, nous mettons également 
+                            notre expertise technique à votre disposition pour la conception et la réalisation de sites web professionnels. 
+                            Que vous soyez un particulier ou une entreprise, nous créons des solutions digitales qui propulsent votre activité 
+                            vers de nouveaux sommets.
+                        </p>
+                    </div>
+
+                    <div class="video-block">
+                        <a href="#" class="video-placeholder"><span>Vidéo de présentation</span></a>
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <button class="faq-toggle" id="faqToggle">
+                        Voir toutes les questions
+                        <span class="faq-arrow"></span>
+                    </button>
+                    <div class="faq-content" id="faqContent">
+                        <ul class="faq-list">
+                            <li><a href="{{ path('app_faq') }}#rdv">Comment réserver un créneau pour mon événement ?</a></li>
+                            <li><a href="{{ path('app_faq') }}#tarif">Quels sont vos tarifs pour la création d'un site vitrine ?</a></li>
+                            <li><a href="{{ path('app_faq') }}#support">Proposez-vous un support technique après la mise en ligne ?</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-socials">
+                    <a href="#" target="_blank"><img src="/media/facebook.png" alt="Facebook"></a>
+                    <a href="#" target="_blank"><img src="/media/instagram.png" alt="Instagram"></a>
+                    <a href="#" target="_blank"><img src="/media/linkedin.png" alt="LinkedIn"></a>
+                    <a href="#" target="_blank"><img src="/media/x.png" alt="X (Twitter)"></a>
+                </div>
+
+                <div class="footer-links-grid">
+                    <div class="footer-col">
+                        <h3>Informations légales</h3>
+                        <ul>
+                            <li><a href="#">Mentions légales</a></li>
+                            <li><a href="#">Politique de confidentialité</a></li>
+                            <li><a href="{{ path('app_faq') }}">FAQ</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col">
+                        <h3>Cookies</h3>
+                        <ul>
+                            <li><a href="#">Politique de cookies</a></li>
+                            <li><a href="#">Préférence des cookies</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="footer-col adresse-col">
+                        <h3>Adresse</h3>
+                        <p>35 Boulevard Anatole France<br>Saint-Denis, 93200</p>
+                    </div>
+                </div>
+
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+    <aside class="mobile-aside" id="mobileAside">
+        <div class="aside-header">
+            <button class="close-aside" id="closeAsideBtn">&times;</button>
+        </div>
+        <nav class="aside-nav">
+            <ul>
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_offres') }}">Offres</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li class="separator"></li>
+                    <li><a href="{{ path('app_administration') }}" style="color: #FF7F32 !important;">🔧 Administration</a></li>
+                {% endif %}
+                <li class="separator"></li>
+                {% if app.user %}
+                    <li><a href="/logout">Déconnexion</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_signup') }}">Mon Compte</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </aside>
+    <div class="aside-overlay" id="asideOverlay"></div>
+
+{% endblock %}

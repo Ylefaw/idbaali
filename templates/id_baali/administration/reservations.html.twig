@@ -1,0 +1,351 @@
+{% extends "base.html.twig" %}
+
+{% block title %}ID Baali - Gestion des Réservations{% endblock %}
+
+{% block content %}
+<div class="admin-reservations">
+    <div class="admin-container">
+        <h1>Gestion des Réservations</h1>
+
+        <!-- Créer une nouvelle réservation -->
+        <div class="create-reservation-section">
+            <h2>Créer une Nouvelle Réservation</h2>
+            <form method="POST" class="create-reservation-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user_email">Email de l'utilisateur:</label>
+                        <select id="user_email" name="user_email" required>
+                            <option value="">-- Sélectionner un utilisateur --</option>
+                            {% for usr in users %}
+                                <option value="{{ usr.email }}">{{ usr.email }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nom">Nom:</label>
+                        <input type="text" id="nom" name="nom" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prenom">Prénom:</label>
+                        <input type="text" id="prenom" name="prenom" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="type_rendezvous">Type de rendez-vous:</label>
+                        <input type="text" id="type_rendezvous" name="type_rendezvous" placeholder="ex: Consultation, Support..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motif">Motif:</label>
+                        <input type="text" id="motif" name="motif" placeholder="Raison de la réservation" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="horaire">Date & Heure:</label>
+                        <input type="datetime-local" id="horaire" name="horaire" required>
+                    </div>
+                </div>
+
+                <button type="submit" name="create_reservation" class="btn-create">Créer la Réservation</button>
+            </form>
+        </div>
+
+        <p class="reservation-count">Total de réservations: <strong>{{ reservations|length }}</strong></p>
+
+        {% if reservations|length > 0 %}
+            <div class="reservations-list">
+                {% for reservation in reservations %}
+                    <div class="reservation-card">
+                        <div class="reservation-header">
+                            <h3>{{ reservation.typeRendezvous|capitalize }}</h3>
+                            <span class="status-badge {% if reservation.confirmation %}confirmed{% else %}pending{% endif %}">
+                                {% if reservation.confirmation %}Confirmée{% else %}En attente{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="reservation-details">
+                            <div class="detail-row">
+                                <span class="label">Utilisateur:</span>
+                                <span class="value">{{ reservation.user.email }}</span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="label">Nom:</span>
+                                <span class="value">{{ reservation.nom }}</span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="label">Prénom:</span>
+                                <span class="value">{{ reservation.prenom }}</span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="label">Date & Heure:</span>
+                                <span class="value">{{ reservation.horaire|date('d/m/Y H:i') }}</span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="label">Motif:</span>
+                                <span class="value">{{ reservation.motif|default('N/A') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="reservation-actions">
+                            <form method="POST" class="inline-form" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette réservation ?');">
+                                <input type="hidden" name="delete_reservation_id" value="{{ reservation.id }}">
+                                <button type="submit" class="btn-delete">Supprimer</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-reservations">
+                <p>Aucune réservation trouvée.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.admin-reservations {
+    padding: 40px 20px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(20, 24, 33, 0.8));
+    min-height: calc(100vh - 200px);
+}
+
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-reservations h1 {
+    color: var(--primary-orange);
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    text-shadow: 0 0 15px rgba(255, 126, 41, 0.5);
+}
+
+.reservation-count {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+}
+
+.create-reservation-section {
+    background: rgba(30, 34, 45, 0.9);
+    border: 1px solid rgba(255, 119, 34, 0.2);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 40px;
+}
+
+.create-reservation-section h2 {
+    color: var(--primary-orange);
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    margin-top: 0;
+}
+
+.create-reservation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px;
+    background: rgba(10, 14, 20, 0.8);
+    border: 1px solid rgba(255, 119, 34, 0.3);
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+.form-group input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-orange);
+    box-shadow: 0 0 10px rgba(255, 126, 41, 0.3);
+}
+
+.btn-create {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+}
+
+.btn-create:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+}
+
+.reservations-list {
+    display: grid;
+    gap: 20px;
+}
+
+.reservation-card {
+    background: rgba(30, 34, 45, 0.9);
+    border: 1px solid rgba(255, 119, 34, 0.2);
+    border-radius: 15px;
+    padding: 25px;
+    transition: all 0.3s ease;
+}
+
+.reservation-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 119, 34, 0.5);
+    box-shadow: 0 10px 30px rgba(255, 119, 34, 0.2);
+}
+
+.reservation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 119, 34, 0.2);
+}
+
+.reservation-header h3 {
+    color: var(--primary-orange);
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-badge.confirmed {
+    background: rgba(22, 150, 91, 0.3);
+    color: #4ade80;
+}
+
+.status-badge.pending {
+    background: rgba(234, 179, 8, 0.3);
+    color: #facc15;
+}
+
+.reservation-details {
+    margin-bottom: 20px;
+}
+
+.detail-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 15px;
+    margin-bottom: 12px;
+    padding: 8px 0;
+}
+
+.detail-row .label {
+    color: rgba(255, 119, 34, 0.8);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.detail-row .value {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+    word-break: break-word;
+}
+
+.reservation-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 119, 34, 0.1);
+}
+
+.inline-form {
+    margin: 0;
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-delete:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+}
+
+.no-reservations {
+    background: rgba(30, 34, 45, 0.9);
+    border: 1px solid rgba(255, 119, 34, 0.2);
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+}
+
+.no-reservations p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-reservations h1 {
+        font-size: 1.8rem;
+    }
+
+    .reservation-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .detail-row {
+        grid-template-columns: 100px 1fr;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,880 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Administration
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="/css/reservationstyle.css">
+	<style>
+		.admin-dashboard-container {
+			max-width: 1400px;
+			margin: 40px auto;
+			padding: 0 20px;
+		}
+
+		.admin-header {
+			text-align: center;
+			margin-bottom: 40px;
+		}
+
+		.admin-header h1 {
+			font-size: 2.8rem;
+			color: #FF8C42;
+			margin-bottom: 10px;
+			font-weight: 800;
+			text-shadow: 0 4px 15px rgba(255, 140, 66, 0.15);
+		}
+
+		.admin-header p {
+			font-size: 1.1rem;
+			color: #292929;
+		}
+
+		.admin-grid {
+			display: grid;
+			grid-template-columns: 350px 1fr;
+			gap: 30px;
+			align-items: start;
+		}
+
+		/* Glassmorphic card design */
+		.admin-card {
+			background: rgba(255, 255, 255, 0.05);
+			backdrop-filter: blur(12px);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 20px;
+			padding: 25px;
+			box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+			transition: transform 0.3s ease, box-shadow 0.3s ease;
+		}
+
+		.admin-card:hover {
+			box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+		}
+
+		.admin-card h2 {
+			font-size: 1.4rem;
+			color: #292929;
+			margin-bottom: 20px;
+			padding-bottom: 12px;
+			border-bottom: 2px solid rgba(255, 140, 66, 0.3);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		/* Users list style */
+		.users-list {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			max-height: 550px;
+			overflow-y: auto;
+			padding-right: 5px;
+		}
+
+		/* Customize scrollbar */
+		.users-list::-webkit-scrollbar,
+		.reservations-list::-webkit-scrollbar {
+			width: 6px;
+		}
+		.users-list::-webkit-scrollbar-thumb,
+		.reservations-list::-webkit-scrollbar-thumb {
+			background: rgba(255, 140, 66, 0.3);
+			border-radius: 4px;
+		}
+		.users-list::-webkit-scrollbar-thumb:hover,
+		.reservations-list::-webkit-scrollbar-thumb:hover {
+			background: #FF8C42;
+		}
+
+		.user-item {
+			background: rgba(255, 255, 255, 0.03);
+			border: 1px solid rgba(255, 255, 255, 0.05);
+			border-radius: 12px;
+			padding: 15px;
+			cursor: pointer;
+			transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.user-item:hover {
+			background: rgba(255, 140, 66, 0.1);
+			border-color: rgba(255, 140, 66, 0.3);
+			transform: translateX(5px);
+		}
+
+		.user-item.active {
+			background: linear-gradient(135deg, rgba(255, 140, 66, 0.2) 0%, rgba(255, 81, 47, 0.2) 100%);
+			border-color: #FF8C42;
+			box-shadow: 0 4px 15px rgba(255, 140, 66, 0.1);
+		}
+
+		.user-info {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			overflow: hidden;
+		}
+
+		.user-email {
+			font-weight: 600;
+			color: #292929;
+			font-size: 0.95rem;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			overflow: hidden;
+		}
+
+		.user-role {
+			font-size: 0.75rem;
+			color: #FF8C42;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			font-weight: 700;
+		}
+
+		.user-badge {
+			background: rgba(255, 140, 66, 0.15);
+			color: #FF8C42;
+			padding: 4px 10px;
+			border-radius: 50px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			border: 1px solid rgba(255, 140, 66, 0.2);
+			white-space: nowrap;
+		}
+
+		.user-item.active .user-badge {
+			background: #FF8C42;
+			color: #292929;
+			border-color: #FF8C42;
+		}
+
+		/* Detail Panel */
+		.detail-panel {
+			min-height: 400px;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.empty-detail-state {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			color: #292929;
+			text-align: center;
+			gap: 15px;
+			padding: 40px;
+		}
+
+		.empty-icon {
+			font-size: 3rem;
+			opacity: 0.5;
+		}
+
+		.detail-content {
+			display: none;
+			animation: fadeIn 0.4s ease forwards;
+		}
+
+		.detail-content.active {
+			display: block;
+		}
+
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		.detail-card-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 25px;
+			padding-bottom: 15px;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		}
+
+		.detail-user-title h3 {
+			font-size: 1.6rem;
+			color: #292929;
+			margin-bottom: 5px;
+		}
+
+		.detail-actions {
+			display: flex;
+			gap: 15px;
+			margin-bottom: 30px;
+		}
+
+		.btn-admin {
+			padding: 10px 20px;
+			border-radius: 10px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.25s ease;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 0.9rem;
+			border: none;
+		}
+
+		.btn-admin-message {
+			background: rgba(34, 150, 243, 0.15);
+			color: #2196f3;
+			border: 1px solid rgba(34, 150, 243, 0.3);
+		}
+
+		.btn-admin-message:hover {
+			background: #2196f3;
+			color: #292929;
+			box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+		}
+
+		.btn-admin-danger {
+			background: rgba(244, 67, 54, 0.15);
+			color: #f44336;
+			border: 1px solid rgba(244, 67, 54, 0.3);
+		}
+
+		.btn-admin-danger:hover {
+			background: #f44336;
+			color: #292929;
+			box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+		}
+
+		.btn-admin-danger:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+			background: rgba(255, 255, 255, 0.05);
+			color: #292929;
+			border-color: transparent;
+		}
+
+		/* Reservations list inside details */
+		.reservations-section h4 {
+			font-size: 1.1rem;
+			color: #292929;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.reservations-list {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+			max-height: 400px;
+			overflow-y: auto;
+			padding-right: 5px;
+		}
+
+		.resa-card {
+			background: rgba(255, 255, 255, 0.03);
+			border: 1px solid rgba(255, 255, 255, 0.06);
+			border-radius: 12px;
+			padding: 20px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			transition: all 0.2s ease;
+		}
+
+		.resa-card:hover {
+			background: rgba(255, 255, 255, 0.06);
+			border-color: rgba(255, 140, 66, 0.2);
+		}
+
+		.resa-card.unconfirmed {
+			border-left: 4px solid #FFC107;
+		}
+
+		.resa-card.confirmed {
+			border-left: 4px solid #4CAF50;
+		}
+
+		.resa-info {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.resa-type {
+			font-weight: 700;
+			color: #292929;
+			font-size: 1.05rem;
+			text-transform: capitalize;
+		}
+
+		.resa-detail {
+			font-size: 0.88rem;
+			color: #292929;
+		}
+
+		.resa-detail strong {
+			color: #292929;
+		}
+
+		.resa-status {
+			display: inline-flex;
+			align-items: center;
+			padding: 4px 10px;
+			border-radius: 50px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			width: fit-content;
+		}
+
+		.status-pending {
+			background: rgba(255, 193, 7, 0.15);
+			color: #FFC107;
+			border: 1px solid rgba(255, 193, 7, 0.2);
+		}
+
+		.status-confirmed {
+			background: rgba(76, 175, 80, 0.15);
+			color: #4CAF50;
+			border: 1px solid rgba(76, 175, 80, 0.2);
+		}
+
+		.btn-delete-resa {
+			background: rgba(244, 67, 54, 0.12);
+			color: #ff6b6b;
+			border: 1px solid rgba(244, 67, 54, 0.25);
+			padding: 8px 14px;
+			border-radius: 8px;
+			font-size: 0.82rem;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+
+		.btn-delete-resa:hover {
+			background: #f44336;
+			color: #292929;
+			box-shadow: 0 4px 10px rgba(244, 67, 54, 0.2);
+		}
+
+		.btn-delete-resa:disabled {
+			opacity: 0.4;
+			cursor: not-allowed;
+			background: rgba(255, 255, 255, 0.03);
+			color: #292929;
+			border-color: transparent;
+		}
+
+		/* Modal styling matching website login overlay */
+		.admin-modal {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(8, 11, 16, 0.85);
+			backdrop-filter: blur(10px);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 2000;
+			opacity: 0;
+			transition: opacity 0.3s ease;
+		}
+
+		.admin-modal.active {
+			display: flex;
+			opacity: 1;
+		}
+
+		.admin-modal-card {
+			background: rgba(20, 24, 33, 0.95);
+			border: 1px solid rgba(255, 119, 34, 0.2);
+			padding: 40px;
+			border-radius: 20px;
+			width: 90%;
+			max-width: 500px;
+			position: relative;
+			color: #292929;
+			box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+			transform: translateY(20px);
+			transition: transform 0.3s ease;
+		}
+
+		.admin-modal.active .admin-modal-card {
+			transform: translateY(0);
+		}
+
+		.admin-modal-card h2 {
+			margin-bottom: 10px;
+			color: #FF8C42;
+			font-size: 1.6rem;
+			font-weight: 700;
+		}
+
+		.admin-modal-card p {
+			color: #292929;
+			font-size: 0.92rem;
+			margin-bottom: 25px;
+		}
+
+		.close-admin-modal {
+			position: absolute;
+			top: 15px;
+			right: 20px;
+			background: none;
+			border: none;
+			font-size: 1.8rem;
+			cursor: pointer;
+			color: #292929;
+			transition: color 0.2s ease;
+		}
+
+		.close-admin-modal:hover {
+			color: #292929;
+		}
+
+		.admin-message-form textarea {
+			width: 100%;
+			padding: 15px;
+			background: rgba(0, 0, 0, 0.3);
+			border: 1px solid rgba(255, 255, 255, 0.1);
+			border-radius: 10px;
+			color: #292929;
+			font-family: inherit;
+			font-size: 0.95rem;
+			margin-bottom: 20px;
+			resize: vertical;
+		}
+
+		.admin-message-form textarea:focus {
+			outline: none;
+			border-color: #FF8C42;
+			box-shadow: 0 0 10px rgba(255, 140, 66, 0.2);
+		}
+
+		@media(max-width: 1024px) {
+			.admin-grid {
+				grid-template-columns: 1fr;
+			}
+
+			.users-sidebar {
+				max-height: 350px;
+			}
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+	<div
+		class="page-wrapper">
+		<!-- HEADER IDENTIQUE -->
+		<header class="main-header">
+			<div class="header-container">
+				<button class="burger-menu" id="burgerBtn" aria-label="Ouvrir le menu">
+					<span></span>
+					<span></span>
+					<span></span>
+				</button>
+
+				<div class="logo-container">
+					<a href="{{ path('app_i_d_baali') }}"><img src="/media/Logo ID Baali.JPG" alt="ID Baali Logo" class="logo-img"></a>
+				</div>
+
+				<div class="header-actions">
+					<a href="{{ path('app_faq') }}" class="action-icon question-icon">
+						<img src="/media/question.png" alt="Aide">
+					</a>
+
+					<div class="language-selector" id="langSelector">
+						<button class="lang-btn">FR
+							<span class="arrow-down"></span>
+						</button>
+						<div class="lang-dropdown">
+							<a href="#" data-lang="en">EN</a>
+							<a href="#" data-lang="fr" class="active">FR</a>
+							<a href="#" data-lang="de">DE</a>
+						</div>
+					</div>
+
+					{% if app.user %}
+						<a href="/logout" class="logout-link">
+							Déconnexion
+							<span class="logout-email">{{ app.user.email }}</span>
+						</a>
+					{% else %}
+						<a href="{{ path('app_signup') }}" class="action-icon user-icon">
+							<img src="/media/utilisateur.png" alt="Compte">
+						</a>
+					{% endif %}
+				</div>
+			</div>
+		</header>
+
+		<!-- NAVIGATION IDENTIQUE -->
+		<nav class="main-nav">
+			<ul class="nav-list">
+				<li>
+					<a href="{{ path('app_reservation') }}">Réserver</a>
+				</li>
+				<li>
+					<a href="{{ path('app_realisation') }}">Rendez-vous</a>
+				</li>
+				<li>
+					<a href="{{ path('app_utilisateur') }}">Utilisateur</a>
+				</li>
+				<li>
+					<a href="{{ path('app_faq') }}">Aide</a>
+				</li>
+				{% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+					<li>
+						<a href="{{ path('app_administration') }}" class="admin-link" style="color: #FF7F32 !important;">Administration</a>
+					</li>
+				{% endif %}
+			</ul>
+		</nav>
+
+		<!-- CONTENU PRINCIPAL DE L'ADMINISTRATION -->
+		<main class="main-content">
+			<div class="admin-dashboard-container">
+				<div class="admin-header">
+					<h1>Administration</h1>
+					<p>Supervisez l'activité globale du site, gérez les comptes utilisateurs et traitez leurs réservations.</p>
+				</div>
+
+				<div
+					class="admin-grid">
+					<!-- Left Column: Users List -->
+					<div class="admin-card users-sidebar">
+						<h2>Utilisateurs
+							<span class="user-badge">{{ users|length }}</span>
+						</h2>
+						<div class="users-list">
+							{% for usr in users %}
+								<div class="user-item" data-user-id="{{ usr.id }}" data-email="{{ usr.email }}" data-role="{% if 'ROLE_ADMIN' in usr.roles %}Administrateur{% else %}Utilisateur{% endif %}" data-current-user="{% if usr.id == app.user.id %}true{% else %}false{% endif %}">
+									<div class="user-info">
+										<span class="user-email" title="{{ usr.email }}">{{ usr.email }}</span>
+										<span class="user-role">
+											{% if 'ROLE_ADMIN' in usr.roles %}Admin{% else %}Client
+											{% endif %}
+										</span>
+									</div>
+									<span class="user-badge">{{ serializedReservations|filter(r => r.user.id == usr.id)|length }}
+										résa.</span>
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+
+					<!-- Right Column: User Details and reservations -->
+					<div
+						class="admin-card detail-panel">
+						<!-- Empty selection state -->
+						<div class="empty-detail-state" id="empty-state">
+							<span class="empty-icon">👈</span>
+							<h3>Aucun utilisateur sélectionné</h3>
+							<p>Cliquez sur un compte utilisateur dans la barre latérale pour afficher l'historique complet de ses réservations et gérer ses droits.</p>
+						</div>
+
+						<!-- Active detail state -->
+						<div class="detail-content" id="detail-panel">
+							<div class="detail-card-header">
+								<div class="detail-user-title">
+									<h3 id="panel-email">-</h3>
+									<span class="user-role" id="panel-role">-</span>
+								</div>
+							</div>
+
+							<div class="detail-actions">
+								<button class="btn-admin btn-admin-message" id="btn-msg">
+									💬 Envoyer un Message
+								</button>
+								<button class="btn-admin btn-admin-danger" id="btn-del">
+									🗑️ Supprimer le Compte
+								</button>
+							</div>
+
+							<div class="reservations-section">
+								<h4>Ses Réservations
+									<span class="user-badge" id="resa-count-badge">0</span>
+								</h4>
+								<div
+									class="reservations-list" id="resa-list"><!-- Populated dynamically via JavaScript -->
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<!-- FOOTER IDENTIQUE -->
+		<footer class="main-footer">
+			<div class="footer-container">
+				<div class="footer-socials">
+					<a href="#" target="_blank"><img src="/media/facebook.png" alt="Facebook"></a>
+					<a href="#" target="_blank"><img src="/media/instagram.png" alt="Instagram"></a>
+					<a href="#" target="_blank"><img src="/media/linkedin.png" alt="LinkedIn"></a>
+					<a href="#" target="_blank"><img src="/media/x.png" alt="X (Twitter)"></a>
+				</div>
+
+				<div class="footer-links-grid">
+					<div class="footer-col">
+						<h3>Informations légales</h3>
+						<ul>
+							<li><a href="#">Mentions légales</a></li>
+							<li><a href="#">Politique de confidentialité</a></li>
+							<li><ahref="{{ path('app_faq') }}">FAQ</a></li>
+						</ul>
+					</div>
+
+					<div class="footer-col">
+						<h3>Cookies</h3>
+						<ul>
+							<li><a href="#">Politique de cookies</a></li>
+							<li><a href="#">Préférence des cookies</a></li>
+						</ul>
+					</div>
+
+					<div class="footer-col adresse-col">
+						<h3>Adresse</h3>
+						<p>35 Boulevard Anatole France<br>Saint-Denis, 93200</p>
+					</div>
+				</div>
+
+				<div class="footer-copyright">
+					<p>&copy; ID Baali - Tous droits réservés</p>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<!-- ASIDE MOBILE -->
+	<aside class="mobile-aside" id="mobileAside">
+		<div class="aside-header">
+			<button class="close-aside" id="closeAsideBtn">&times;</button>
+		</div>
+		<nav class="aside-nav">
+			<ul>
+				<li>
+					<a href="{{ path('app_reservation') }}">Réserver</a>
+				</li>
+				<li>
+					<a href="{{ path('app_realisation') }}">Rendez-vous</a>
+				</li>
+				<li>
+					<a href="{{ path('app_utilisateur') }}">Utilisateur</a>
+				</li>
+				<li>
+					<a href="{{ path('app_faq') }}">Aide</a>
+				</li>
+				{% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+					<li class="separator"></li>
+					<li>
+						<a href="{{ path('app_administration') }}" style="color: #FF7F32 !important;">🔧 Administration</a>
+					</li>
+				{% endif %}
+				<li class="separator"></li>
+				{% if app.user %}
+					<li>
+						<a href="/logout">Déconnexion</a>
+					</li>
+				{% else %}
+					<li>
+						<a href="{{ path('app_signup') }}">Mon Compte</a>
+					</li>
+				{% endif %}
+			</ul>
+		</nav>
+	</aside>
+	<div class="aside-overlay" id="asideOverlay"></div>
+
+	<!-- MESSAGE MODAL -->
+	<div class="admin-modal" id="msgModal">
+		<div class="admin-modal-card">
+			<button class="close-admin-modal" id="closeMsgModal">&times;</button>
+			<h2>Envoyer un message</h2>
+			<p id="msgRecipient">À : -</p>
+			<form method="POST" action="{{ path('app_administration') }}" class="admin-message-form" id="msgForm">
+				<input type="hidden" name="message_user_id" id="message-user-id" value="">
+				<textarea name="message" placeholder="Écrivez votre message à l'utilisateur ici..." rows="6" required></textarea>
+				<button type="submit" class="btn-submit-orange">Envoyer le message</button>
+			</form>
+		</div>
+	</div>
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () { // Load serialized reservations from Controller securely
+const allReservations = {{ serializedReservations|json_encode|raw }};
+
+const userItems = document.querySelectorAll('.user-item');
+const emptyState = document.getElementById('empty-state');
+const detailPanel = document.getElementById('detail-panel');
+const panelEmail = document.getElementById('panel-email');
+const panelRole = document.getElementById('panel-role');
+const resaCountBadge = document.getElementById('resa-count-badge');
+const resaList = document.getElementById('resa-list');
+
+const btnMsg = document.getElementById('btn-msg');
+const btnDel = document.getElementById('btn-del');
+
+// Message Modal elements
+const msgModal = document.getElementById('msgModal');
+const closeMsgModal = document.getElementById('closeMsgModal');
+const msgRecipient = document.getElementById('msgRecipient');
+const messageUserId = document.getElementById('message-user-id');
+
+let activeUserId = null;
+
+// Handle user sidebar click
+userItems.forEach(item => {
+item.addEventListener('click', function () {
+userItems.forEach(i => i.classList.remove('active'));
+this.classList.add('active');
+
+const userId = this.getAttribute('data-user-id');
+const email = this.getAttribute('data-email');
+const role = this.getAttribute('data-role');
+const isSelf = this.getAttribute('data-current-user') === 'true';
+
+activeUserId = userId;
+
+// Update UI elements
+panelEmail.textContent = email;
+panelRole.textContent = role;
+
+if (isSelf) {
+btnDel.disabled = true;
+btnDel.title = "Vous ne pouvez pas supprimer votre propre compte admin.";
+} else {
+btnDel.disabled = false;
+btnDel.title = "";
+}
+
+// Get user's reservations
+const userResas = allReservations.filter(r => r.user.id == userId);
+resaCountBadge.textContent = userResas.length;
+
+// Render reservations
+resaList.innerHTML = '';
+if (userResas.length === 0) {
+resaList.innerHTML = `
+                            <div style="text-align: center; color: #292929; padding: 30px;">
+                                Aucun rendez-vous pour cet utilisateur.
+                            </div>
+                        `;
+} else {
+userResas.forEach(resa => {
+const dateObj = new Date(resa.horaire);
+const formattedDate = dateObj.toLocaleDateString('fr-FR', {
+day: '2-digit',
+month: '2-digit',
+year: 'numeric',
+hour: '2-digit',
+minute: '2-digit'
+});
+
+const card = document.createElement('div');
+card.className = `resa-card ${
+resa.confirmation ? 'confirmed' : 'unconfirmed'
+}`;
+
+card.innerHTML = `
+                                <div class="resa-info">
+                                    <span class="resa-type">${
+resa.typeRendezvous
+}</span>
+                                    <span class="resa-detail">Client : <strong>${
+resa.prenom
+} ${
+resa.nom
+}</strong></span>
+                                    <span class="resa-detail">Date : <strong>${formattedDate}</strong></span>
+                                    <span class="resa-detail">Motif : <strong>${
+resa.motif
+}</strong></span>
+                                    <span class="resa-status ${
+resa.confirmation ? 'status-confirmed' : 'status-pending'
+}">
+                                        ${
+resa.confirmation ? '✓ Confirmé' : '⧗ En attente'
+}
+                                    </span>
+                                </div>
+                                <div class="resa-action">
+                                    <form method="POST" action="${
+window.location.pathname
+}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette réservation ? Cette action est irréversible.');">
+                                        <input type="hidden" name="delete_reservation_id" value="${
+resa.id
+}">
+                                        <button type="submit" class="btn-delete-resa" ${
+resa.confirmation ? 'disabled title="Les réservations déjà confirmées ne peuvent pas être supprimées par l\'administration."' : ''
+}>
+                                            Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            `;
+resaList.appendChild(card);
+});
+}
+
+// Toggle panel view
+emptyState.style.display = 'none';
+detailPanel.classList.add('active');
+});
+});
+
+// Open Message Modal
+btnMsg.addEventListener('click', function () {
+if (! activeUserId) 
+return;
+
+const email = panelEmail.textContent;
+msgRecipient.textContent = `À : ${email}`;
+messageUserId.value = activeUserId;
+msgModal.classList.add('active');
+});
+
+// Close Message Modal
+closeMsgModal.addEventListener('click', function () {
+msgModal.classList.remove('active');
+});
+
+msgModal.addEventListener('click', function (e) {
+if (e.target === msgModal) {
+msgModal.classList.remove('active');
+}
+});
+
+// Delete User Account
+btnDel.addEventListener('click', function () {
+if (! activeUserId) 
+return;
+
+const email = panelEmail.textContent;
+if (confirm (`ATTENTION : Êtes-vous sûr de vouloir supprimer définitivement le compte de ${email} ?\nCette action supprimera également toutes ses réservations et est irréversible.`)) {
+const form = document.createElement('form');
+form.method = 'POST';
+form.action = window.location.pathname;
+form.innerHTML = `<input type="hidden" name="delete_user_id" value="${activeUserId}">`;
+document.body.appendChild(form);
+form.submit();
+}
+});
+});
+	</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+<nav class="main-nav">
+    <ul class="nav-list">
+        <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+        <li><a href="{{ path('app_offres') }}">Offres</a></li>
+        <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+        <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+        <li><a href="{{ path('app_faq') }}">Aide</a></li>
+        {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+            <li><a href="{{ path('app_administration') }}" class="admin-link" style="color: #FF7F32 !important;">Administration</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<aside class="mobile-aside" id="mobileAside">
+    <div class="aside-header">
+        <button class="close-aside" id="closeAsideBtn">&times;</button>
+    </div>
+    <nav class="aside-nav">
+        <ul>
+            <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+            <li><a href="{{ path('app_offres') }}">Offres</a></li>
+            <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+            <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+            <li><a href="{{ path('app_faq') }}">Aide</a></li>
+            {% if app.user %}
+                <li><a href="{{ path('app_messagerie') }}">Messagerie</a></li>
+            {% endif %}
+            {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                <li class="separator"></li>
+                <li><a href="{{ path('app_administration') }}" style="color: #FF7F32 !important;">🔧 Administration</a></li>
+            {% endif %}
+            <li class="separator"></li>
+            {% if app.user %}
+                <li><a href="/logout">Déconnexion ({{ app.user.nomUtilisateur }})</a></li>
+            {% else %}
+                <li><a href="{{ path('app_signup') }}">Mon Compte</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</aside>
+<div class="aside-overlay" id="asideOverlay"></div>

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Inscription{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/signupstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="signup-container">
+                <div class="login-card">
+                    <a href="{{ path('app_i_d_baali') }}" style="font-size: 0.8rem; color: #777;">&larr; Retour</a>
+                    <h2 style="margin-top:10px;">Créer un compte</h2>
+
+                    {% if signup_errors is defined and signup_errors %}
+                        <div class="form-error">
+                            <ul>
+                                {% for error in signup_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <form class="signup-form" method="post" action="{{ path('app_signup') }}">
+                        <input type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur (ex: jean_dupont)" required pattern="[a-zA-Z0-9_]{3,30}" value="{{ nom_utilisateur|default('') }}">
+                        <input type="text" name="pseudonyme" placeholder="Pseudonyme (nom affiché publiquement)" required maxlength="100" value="{{ pseudonyme|default('') }}">
+                        <input type="email" name="email" placeholder="Adresse e-mail" required value="{{ email|default('') }}">
+                        <select name="role" required>
+                            <option value="" disabled {% if selected_role is not defined %}selected{% endif %}>Vous êtes...</option>
+                            <option value="particulier" {% if selected_role is defined and selected_role == 'particulier' %}selected{% endif %}>Un Particulier</option>
+                            <option value="entreprise" {% if selected_role is defined and selected_role == 'entreprise' %}selected{% endif %}>Une Entreprise</option>
+                        </select>
+                        <input type="password" name="password" placeholder="Mot de passe" required>
+                        <input type="password" name="password_confirm" placeholder="Vérification du mot de passe" required>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('register') }}">
+                        <button type="submit" class="btn-submit-orange">S'inscrire</button>
+                    </form>
+                    <p class="switch-auth">Déjà inscrit ? <a href="{{ path('app_i_d_baali') }}">Se connecter</a></p>
+                </div>
+            </div>
+        </main>
+    </div>
+{% endblock %}

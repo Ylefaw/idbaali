@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - FAQ{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/faqstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="faq-page">
+                <div class="faq-header">
+                    <h1>Foire Aux Questions</h1>
+                    <p class="faq-subtitle">Trouvez les réponses à vos questions sur ID Baali, nos services et comment nous fonctionnons.</p>
+                </div>
+
+                {% if categories %}
+                    <div class="categories-filter">
+                        <h2 class="filter-title">Catégories</h2>
+                        <div class="category-pills">
+                            {% for cat in categories %}
+                                {% set approvedQuestions = cat.questions|filter(q => q.moderation == 'approuvee') %}
+                                {% if approvedQuestions|length > 0 %}
+                                    <button class="category-pill" data-category="{{ cat.slug }}">
+                                        <span class="pill-name">{{ cat.nom }}</span>
+                                        <span class="pill-count">{{ approvedQuestions|length }}</span>
+                                    </button>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% for categorie in categories %}
+                        {% set approvedQuestions = categorie.questions|filter(q => q.moderation == 'approuvee') %}
+                        {% if approvedQuestions|length > 0 %}
+                            <section class="faq-category" data-category="{{ categorie.slug }}">
+                                <div class="category-header">
+                                    <h2>{{ categorie.nom }}</h2>
+                                    {% if categorie.description %}
+                                        <p class="category-description">{{ categorie.description }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="faq-items">
+                                    {% for question in approvedQuestions %}
+                                        <article class="faq-item">
+                                            <button class="faq-toggle" aria-expanded="false">
+                                                <div class="toggle-content">
+                                                    <h3 class="faq-question">{{ question.titre }}</h3>
+                                                    <span class="toggle-icon">
+                                                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                                            <path d="M7 8l3 3 3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                                        </svg>
+                                                    </span>
+                                                </div>
+                                            </button>
+
+                                            <div class="faq-answer" style="display: none;">
+                                                <div class="answer-content">
+                                                    <p class="question-text">{{ question.contenu }}</p>
+
+                                                    {% if question.reponses|length > 0 %}
+                                                        <div class="reponses-section">
+                                                            <h4 class="reponses-title">Réponses ({{ question.reponses|length }})</h4>
+                                                            <div class="reponses-list">
+                                                                {% for reponse in question.reponses %}
+                                                                    <div class="reponse-item">
+                                                                        <div class="reponse-content">
+                                                                            {{ reponse.contenu }}
+                                                                        </div>
+                                                                        <footer class="reponse-footer">
+                                                                            <div class="reponse-meta">
+                                                                                <span class="reponse-author">{{ reponse.auteur.pseudonyme }}</span>
+                                                                                <span class="reponse-date">{{ reponse.dateCreation|date('d/m/Y') }}</span>
+                                                                            </div>
+                                                                        </footer>
+                                                                    </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    {% else %}
+                                                        <div class="no-answers">
+                                                            <p>Aucune réponse pour le moment. Revenez bientôt !</p>
+                                                        </div>
+                                                    {% endif %}
+
+                                                    <div class="question-meta">
+                                                        <span class="meta-author">Posée par <strong>{{ question.auteur.pseudonyme }}</strong></span>
+                                                        <span class="meta-date">{{ question.dateCreation|date('d/m/Y') }}</span>
+                                                        <span class="meta-views">{{ question.nombreVues }} vue{{ question.nombreVues > 1 ? 's' : '' }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    {% endfor %}
+                                </div>
+                            </section>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <div class="no-categories">
+                        <p>Aucune catégorie disponible pour le moment.</p>
+                    </div>
+                {% endif %}
+
+                {% if user %}
+                    <section class="ask-question-section">
+                        <div class="ask-question-container">
+                            <h2>Vous avez une question ?</h2>
+                            <p class="ask-intro">Posez votre question et elle sera révisée avant d'être publiée dans la FAQ.</p>
+
+                            <form method="post" action="{{ path('app_faq') }}" class="ask-form">
+                                <div class="form-group">
+                                    <label for="categorie_id">Catégorie</label>
+                                    <select id="categorie_id" name="categorie_id" required>
+                                        <option value="">Sélectionnez une catégorie</option>
+                                        {% for cat in categories %}
+                                            <option value="{{ cat.id }}">{{ cat.nom }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="titre">Titre de votre question <span class="required">*</span></label>
+                                    <input type="text" id="titre" name="titre" placeholder="Résumez votre question en quelques mots..." required minlength="10" maxlength="255">
+                                    <small class="form-hint">Minimum 10 caractères</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="contenu">Détails <span class="required">*</span></label>
+                                    <textarea id="contenu" name="contenu" rows="6" placeholder="Décrivez votre question en détail..." required minlength="20" maxlength="1000"></textarea>
+                                    <small class="form-hint">Entre 20 et 1000 caractères</small>
+                                </div>
+
+                                <button type="submit" class="btn-submit-orange btn-large">Publier ma question</button>
+                            </form>
+                        </div>
+                    </section>
+                {% else %}
+                    <section class="ask-question-cta">
+                        <div class="cta-content">
+                            <h2>Vous avez une question ?</h2>
+                            <p><a href="{{ path('app_signup') }}" class="btn-outline">Connectez-vous pour poser vos questions</a></p>
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButtons = document.querySelectorAll('.faq-toggle');
+
+            toggleButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const answer = btn.nextElementSibling;
+                    const isOpen = answer.style.display !== 'none';
+
+                    answer.style.display = isOpen ? 'none' : 'block';
+                    btn.setAttribute('aria-expanded', (!isOpen).toString());
+                    btn.classList.toggle('open');
+                });
+            });
+
+            // Catégories filtre
+            const pills = document.querySelectorAll('.category-pill');
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    const category = pill.dataset.category;
+                    const sections = document.querySelectorAll('.faq-category');
+
+                    sections.forEach(section => {
+                        section.style.display = section.dataset.category === category ? 'block' : 'none';
+                    });
+
+                    pills.forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+
+                    window.scrollTo({ top: document.querySelector('.faq-category').offsetTop - 80, behavior: 'smooth' });
+                });
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<header class="main-header">
+    <div class="header-container">
+        <button class="burger-menu" id="burgerBtn" aria-label="Ouvrir le menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="logo-container">
+            <a href="{{ path('app_i_d_baali') }}"><img src="/media/Logo ID Baali.JPG" alt="ID Baali Logo" class="logo-img"></a>
+        </div>
+        <div class="header-actions">
+            {% if app.user %}
+                <a href="{{ path('app_messagerie') }}" class="action-icon messagerie-icon" title="Messagerie">
+                    <img src="/media/messagerie.png" alt="Messagerie">
+                    {% if unread_messages_count is defined and unread_messages_count > 0 %}
+                        <span class="badge-notif">{{ unread_messages_count }}</span>
+                    {% endif %}
+                </a>
+            {% endif %}
+            <a href="{{ path('app_faq') }}" class="action-icon question-icon">
+                <img src="/media/question.png" alt="Aide">
+            </a>
+            <div class="language-selector" id="langSelector">
+                <button class="lang-btn">FR <span class="arrow-down"></span></button>
+                <div class="lang-dropdown">
+                    <a href="#" data-lang="en">EN</a>
+                    <a href="#" data-lang="fr" class="active">FR</a>
+                    <a href="#" data-lang="de">DE</a>
+                </div>
+            </div>
+            {% if app.user %}
+                <a href="/logout" class="logout-link">
+                    Déconnexion
+                    <span class="logout-email">{{ app.user.nomUtilisateur }}</span>
+                </a>
+            {% else %}
+                <a href="{{ path('app_signup') }}" class="action-icon user-icon">
+                    <img src="/media/utilisateur.png" alt="Compte">
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</header>

@@ -1,0 +1,19 @@
+.signup-container {
+    /* CRUCIAL : On annule le positionnement qui le fait flotter */
+    position: relative !important; 
+    top: auto !important;
+    left: auto !important;
+    transform: none !important; /* On retire le centrage par transform s'il existe */
+    
+    /* Centrage horizontal propre */
+    margin: 50px auto; 
+    
+    /* On conserve l'apparence de la carte */
+    display: block;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 400px; /* Ajustez selon vos besoins */
+    width: 90%;
+    z-index: 1;
+}

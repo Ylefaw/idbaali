@@ -1,0 +1,147 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Offres de prestations{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/offresstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="offres-page">
+                <h1>Offres de prestations</h1>
+                <p class="offres-intro">Découvrez les prestations proposées par la communauté ID Baali. Réservez ou contactez directement les prestataires.</p>
+
+                {% if app.user %}
+                    <button type="button" class="toggle-form-btn" id="toggleFormBtn">Proposer une offre de service ➕</button>
+                    
+                    <section class="create-offre-card" id="createOffreCard">
+                        <h2>Proposer une nouvelle prestation</h2>
+                        <form method="post" action="{{ path('app_offres') }}" class="offre-form">
+                            <input type="hidden" name="create_offre" value="1">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="titre">Titre de la prestation</label>
+                                    <input type="text" id="titre" name="titre" placeholder="Ex: Création de logo moderne" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="prix">Tarif indicatif (€) — Optionnel</label>
+                                    <input type="number" id="prix" name="prix" step="0.01" min="0" placeholder="Ex: 150">
+                                </div>
+                                <div class="form-group form-group-full">
+                                    <label for="description">Description détaillée</label>
+                                    <textarea id="description" name="description" rows="5" placeholder="Décrivez en détail ce que comprend votre prestation (délais, livrables...)" required></textarea>
+                                </div>
+                            </div>
+                            <div style="margin-top: 20px; display: flex; gap: 15px;">
+                                <button type="submit" class="btn-submit-orange">Publier mon offre</button>
+                                <button type="button" class="btn-outline" id="cancelFormBtn" style="border-radius: 8px;">Annuler</button>
+                            </div>
+                        </form>
+                    </section>
+                {% else %}
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <button type="button" class="toggle-form-btn trigger-login-modal">Proposer une offre de service ➕</button>
+                    </div>
+                {% endif %}
+
+                <section class="offres-list">
+                    <h2 class="offres-section-title">Offres disponibles dans la communauté</h2>
+                    <div class="offres-grid">
+                        {% if offres is empty %}
+                            <p class="no-offres">Aucune offre de prestation n'est disponible pour le moment. Soyez le premier à en proposer une !</p>
+                        {% else %}
+                            {% for offre in offres %}
+                                <article class="offre-card">
+                                    <div class="offre-top">
+                                        <div class="offre-header">
+                                            <h3>{{ offre.titre }}</h3>
+                                            <span class="offre-prix">
+                                                {% if offre.prix %}
+                                                    {{ offre.prix|number_format(2, ',', ' ') }} €
+                                                {% else %}
+                                                    Sur devis
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        <p class="offre-desc">{{ offre.description }}</p>
+                                    </div>
+                                    <div class="offre-middle">
+                                        <div class="offre-author-info">
+                                            <div class="user-avatar-circle">
+                                                {{ offre.proprietaire.pseudonyme|slice(0, 2)|upper }}
+                                            </div>
+                                            <div class="author-details">
+                                                <span class="author-name">{{ offre.proprietaire.pseudonyme }}</span>
+                                                <span class="author-handle">@{{ offre.proprietaire.nomUtilisateur }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="offre-actions">
+                                        {% if app.user %}
+                                            {% if app.user.id != offre.proprietaire.id %}
+                                                <form method="post" action="{{ path('app_offre_reserver', {id: offre.id}) }}" style="flex: 1;">
+                                                    <button type="submit" class="btn-submit-orange btn-small" style="width: 100%;">Réserver</button>
+                                                </form>
+                                                <form method="post" action="{{ path('app_offre_contacter', {id: offre.id}) }}" style="flex: 1;">
+                                                    <button type="submit" class="btn-outline btn-small" style="width: 100%;">Contacter</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="btn-outline btn-small" style="text-align: center; border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); cursor: default; flex: 1;">Votre offre</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <button type="button" class="btn-submit-orange btn-small trigger-login-modal">Réserver</button>
+                                            <button type="button" class="btn-outline btn-small trigger-login-modal">Contacter</button>
+                                        {% endif %}
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Login modal trigger for anonymous users
+            const triggerLoginBtns = document.querySelectorAll('.trigger-login-modal');
+            triggerLoginBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const modal = document.getElementById('loginModal');
+                    if (modal) {
+                        modal.classList.add('active');
+                    }
+                });
+            });
+
+            // Toggle form logic
+            const toggleFormBtn = document.getElementById('toggleFormBtn');
+            const cancelFormBtn = document.getElementById('cancelFormBtn');
+            const createOffreCard = document.getElementById('createOffreCard');
+
+            if (toggleFormBtn && createOffreCard) {
+                toggleFormBtn.addEventListener('click', () => {
+                    const isActive = createOffreCard.classList.toggle('active');
+                    toggleFormBtn.textContent = isActive ? 'Fermer le formulaire ✕' : 'Proposer une offre de service ➕';
+                    if (isActive) {
+                        createOffreCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+
+            if (cancelFormBtn && createOffreCard && toggleFormBtn) {
+                cancelFormBtn.addEventListener('click', () => {
+                    createOffreCard.classList.remove('active');
+                    toggleFormBtn.textContent = 'Proposer une offre de service ➕';
+                });
+            }
+        });
+    </script>
+{% endblock %}

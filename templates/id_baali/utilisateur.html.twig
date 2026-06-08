@@ -1,0 +1,229 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Utilisateur{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/reservationstyle.css">
+    <style>
+        .utilisateur-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .utilisateur-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .utilisateur-header h1 {
+            font-size: 2.5rem;
+            color: #FF8C42;
+            margin-bottom: 10px;
+        }
+
+        .utilisateur-header p {
+            font-size: 1rem;
+            color: #aaa;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 22px;
+            margin-bottom: 40px;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #4CAF50;
+        }
+
+        .history-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .history-detail {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .history-detail strong {
+            color: #333;
+        }
+
+        .history-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #D4EDDA;
+            color: #155724;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .danger-zone {
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 16px;
+            background: rgba(209, 56, 56, 0.08);
+            border: 1px solid rgba(209, 56, 56, 0.22);
+            text-align: center;
+        }
+
+        .danger-zone h2 {
+            color: #d13838;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .danger-zone p {
+            color: #6b1f1f;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .btn-danger-zone {
+            background-color: #d13838;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .btn-danger-zone:hover {
+            transform: translateY(-2px);
+            background-color: #b82d2d;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="utilisateur-container">
+                <div class="utilisateur-header">
+                    <h1>Utilisateur</h1>
+                    <p>Historique de vos réservations confirmées, offres validées et gestion du compte.</p>
+                </div>
+
+                {% if offresValidees is not empty %}
+                    <h2 style="color: #FF8C42; margin-bottom: 16px;">Offres validées</h2>
+                    <div class="history-grid">
+                        {% for offre in offresValidees %}
+                            <div class="history-card" style="border-left-color: #FF8C42;">
+                                <h3>{{ offre.titre }}</h3>
+                                <div class="history-detail"><strong>Prestataire :</strong> {{ offre.proprietaire.pseudonyme }}</div>
+                                <div class="history-detail"><strong>Description :</strong> {{ offre.description|slice(0, 120) }}{% if offre.description|length > 120 %}...{% endif %}</div>
+                                {% if offre.prix %}
+                                    <div class="history-detail"><strong>Prix :</strong> {{ offre.prix }} €</div>
+                                {% endif %}
+                                <div class="history-status" style="background: #FFF3E0; color: #E65100;">✓ Offre validée</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <h2 style="color: #FF8C42; margin: 30px 0 16px;">Rendez-vous confirmés</h2>
+
+                {% if reservations is empty %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📂</div>
+                        <h2>Aucun rendez-vous confirmé pour l'instant</h2>
+                        <p>Une fois confirmé, vos rendez-vous apparaîtront ici dans votre historique.</p>
+                        <a href="{{ path('app_reservation') }}">Réserver maintenant</a>
+                    </div>
+                {% else %}
+                    <div class="history-grid">
+                        {% for reservation in reservations %}
+                            <div class="history-card">
+                                <h3>{{ reservation.nom }} {{ reservation.prenom }}</h3>
+                                <div class="history-detail"><strong>Type :</strong> {{ reservation.typeRendezvous|capitalize }}</div>
+                                <div class="history-detail"><strong>Date :</strong> {{ reservation.horaire|date('d/m/Y à H:i') }}</div>
+                                <div class="history-detail"><strong>Motif :</strong> {{ reservation.motif }}</div>
+                                <div class="history-status">✓ Confirmé</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="danger-zone">
+                    <h2>Zone de danger</h2>
+                    <p>Si vous ne souhaitez plus utiliser nos services, vous pouvez supprimer définitivement votre compte. Cette action est irréversible et supprimera également toutes vos réservations.</p>
+                    <form id="deleteAccountForm" method="post" action="{{ path('app_delete_account') }}">
+                        <button type="submit" class="btn-danger-zone">Supprimer mon compte (Se désinscrire)</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-socials">
+                    <a href="#" target="_blank"><img src="/media/facebook.png" alt="Facebook"></a>
+                    <a href="#" target="_blank"><img src="/media/instagram.png" alt="Instagram"></a>
+                    <a href="#" target="_blank"><img src="/media/linkedin.png" alt="LinkedIn"></a>
+                    <a href="#" target="_blank"><img src="/media/x.png" alt="X (Twitter)"></a>
+                </div>
+                <div class="footer-links-grid">
+                    <div class="footer-col">
+                        <h3>Informations légales</h3>
+                        <ul>
+                            <li><a href="#">Mentions légales</a></li>
+                            <li><a href="#">Politique de confidentialité</a></li>
+                            <li><a href="{{ path('app_faq') }}">FAQ</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h3>Cookies</h3>
+                        <ul>
+                            <li><a href="#">Politique de cookies</a></li>
+                            <li><a href="#">Préférence des cookies</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col adresse-col">
+                        <h3>Adresse</h3>
+                        <p>35 Boulevard Anatole France<br>Saint-Denis, 93200</p>
+                    </div>
+                </div>
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteAccountForm = document.getElementById('deleteAccountForm');
+            if (deleteAccountForm) {
+                deleteAccountForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (window.showCustomConfirm) {
+                        window.showCustomConfirm(
+                            'Supprimer votre compte',
+                            'Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action supprimera également toutes vos réservations et est irréversible.',
+                            () => deleteAccountForm.submit()
+                        );
+                    } else if (confirm('Êtes-vous sûr de vouloir supprimer définitivement votre compte ?')) {
+                        deleteAccountForm.submit();
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

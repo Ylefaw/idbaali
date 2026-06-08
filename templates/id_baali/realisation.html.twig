@@ -1,0 +1,458 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Mes rendez-vous{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/reservationstyle.css">
+    <style>
+        .realisation-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .realisation-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .realisation-header h1 {
+            font-size: 2.5rem;
+            color: #FF8C42;
+            margin-bottom: 10px;
+        }
+
+        .realisation-header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .reservations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .reservation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid #FF8C42;
+        }
+
+        .reservation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .reservation-card.confirmed {
+            border-left-color: #4CAF50;
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .reservation-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .reservation-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background-color: #FFF3CD;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background-color: #D4EDDA;
+            color: #155724;
+        }
+
+        .reservation-detail {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .reservation-detail strong {
+            color: #333;
+        }
+
+        .reservation-detail-label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+        }
+
+        .reservation-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-confirm {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #da190b;
+            transform: scale(1.05);
+        }
+
+        .action-icon {
+            font-size: 1.2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 1.05rem;
+            color: #999;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background-color: #FF8C42;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .empty-state a:hover {
+            background-color: #ff7722;
+        }
+
+        .account-danger-zone {
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(209, 56, 56, 0.05);
+            border: 1px solid rgba(209, 56, 56, 0.2);
+            border-radius: 16px;
+            text-align: center;
+        }
+        .account-danger-zone h2 {
+            font-size: 1.4rem;
+            color: #d13838;
+            margin-bottom: 10px;
+        }
+        .account-danger-zone p {
+            font-size: 0.95rem;
+            color: #aaa;
+            margin-bottom: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .btn-danger-zone {
+            background-color: #d13838;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-danger-zone:hover {
+            background-color: #b82d2d;
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(209, 56, 56, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .realisation-header h1 {
+                font-size: 2rem;
+            }
+
+            .reservations-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .action-btn {
+                font-size: 0.85rem;
+                padding: 10px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        <header class="main-header">
+            <div class="header-container">
+                <button class="burger-menu" id="burgerBtn" aria-label="Ouvrir le menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="logo-container">
+                    <a href="{{ path('app_i_d_baali') }}"><img src="/media/Logo ID Baali.JPG" alt="ID Baali Logo" class="logo-img"></a>
+                </div>
+                <div class="header-actions">
+                    <a href="{{ path('app_faq') }}" class="action-icon question-icon">
+                        <img src="/media/question.png" alt="Aide">
+                    </a>
+                    <div class="language-selector" id="langSelector">
+                        <button class="lang-btn">FR <span class="arrow-down"></span></button>
+                        <div class="lang-dropdown">
+                            <a href="#" data-lang="en">EN</a>
+                            <a href="#" data-lang="fr" class="active">FR</a>
+                            <a href="#" data-lang="de">DE</a>
+                        </div>
+                    </div>
+                    {% if app.user %}
+                        <a href="/logout" class="logout-link">
+                            Déconnexion
+                            <span class="logout-email">{{ app.user.email }}</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_signup') }}" class="action-icon user-icon">
+                            <img src="/media/utilisateur.png" alt="Compte">
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li><a href="{{ path('app_administration') }}" class="admin-link" style="color: #FF7F32 !important;">Administration</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="realisation-container">
+                <div class="realisation-header">
+                    <h1>Mes rendez-vous</h1>
+                    <p>Gérez vos rendez-vous et vos réservations</p>
+                </div>
+
+                {# Inline alerts removed in favor of premium global floating toasts #}
+
+                {% if reservations is empty %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h2>Aucune réservation pour le moment</h2>
+                        <p>Vous n'avez pas encore créé de rendez-vous</p>
+                        <a href="{{ path('app_reservation') }}">Créer une réservation</a>
+                    </div>
+                {% else %}
+                    <div class="reservations-grid">
+                        {% for reservation in reservations %}
+                            <div class="reservation-card {% if reservation.confirmation %}confirmed{% endif %}">
+                                <div class="reservation-header">
+                                    <div class="reservation-title">
+                                        {{ reservation.nom }} {{ reservation.prenom }}
+                                    </div>
+                                    <span class="reservation-status {% if reservation.confirmation %}status-confirmed{% else %}status-pending{% endif %}">
+                                        {{ reservation.confirmation ? '✓ Confirmé' : '⏳ En attente' }}
+                                    </span>
+                                </div>
+
+                                <div class="reservation-detail">
+                                    <span class="reservation-detail-label">Type :</span>
+                                    <strong>{{ reservation.typeRendezvous|capitalize }}</strong>
+                                </div>
+
+                                <div class="reservation-detail">
+                                    <span class="reservation-detail-label">Date :</span>
+                                    <strong>{{ reservation.horaire|date('d/m/Y à H:i') }}</strong>
+                                </div>
+
+                                <div class="reservation-detail">
+                                    <span class="reservation-detail-label">Motif :</span>
+                                    <strong>{{ reservation.motif }}</strong>
+                                </div>
+
+                                <div class="reservation-actions">
+                                    {% if not reservation.confirmation %}
+                                        <form method="post" action="{{ path('app_realisation') }}" style="flex: 1;">
+                                            <input type="hidden" name="confirm_id" value="{{ reservation.id }}">
+                                            <button type="submit" class="action-btn btn-confirm" title="Confirmer cette réservation">
+                                                <span class="action-icon">✓</span>
+                                                <span>Confirmer</span>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('app_realisation') }}" class="confirm-delete-reservation-form" style="flex: 1;">
+                                        <input type="hidden" name="delete_id" value="{{ reservation.id }}">
+                                        <button type="submit" class="action-btn btn-delete" title="Supprimer cette réservation">
+                                            <span class="action-icon">✕</span>
+                                            <span>Supprimer</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-socials">
+                    <a href="#" target="_blank"><img src="/media/facebook.png" alt="Facebook"></a>
+                    <a href="#" target="_blank"><img src="/media/instagram.png" alt="Instagram"></a>
+                    <a href="#" target="_blank"><img src="/media/linkedin.png" alt="LinkedIn"></a>
+                    <a href="#" target="_blank"><img src="/media/x.png" alt="X (Twitter)"></a>
+                </div>
+                <div class="footer-links-grid">
+                    <div class="footer-col">
+                        <h3>Informations légales</h3>
+                        <ul>
+                            <li><a href="#">Mentions légales</a></li>
+                            <li><a href="#">Politique de confidentialité</a></li>
+                            <li><a href="{{ path('app_faq') }}">FAQ</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h3>Cookies</h3>
+                        <ul>
+                            <li><a href="#">Politique de cookies</a></li>
+                            <li><a href="#">Préférence des cookies</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col adresse-col">
+                        <h3>Adresse</h3>
+                        <p>35 Boulevard Anatole France<br>Saint-Denis, 93200</p>
+                    </div>
+                </div>
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <aside class="mobile-aside" id="mobileAside">
+        <div class="aside-header">
+            <button class="close-aside" id="closeAsideBtn">&times;</button>
+        </div>
+        <nav class="aside-nav">
+            <ul>
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li class="separator"></li>
+                    <li><a href="{{ path('app_administration') }}" style="color: #FF7F32 !important;">🔧 Administration</a></li>
+                {% endif %}
+                <li class="separator"></li>
+                {% if app.user %}
+                    <li><a href="/logout">Déconnexion</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_signup') }}">Mon Compte</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <div class="aside-overlay" id="asideOverlay"></div>
+
+    <!-- Modal Confirmation Custom -->
+    <div id="confirmModal" class="confirm-modal-overlay">
+        <div class="confirm-modal-card">
+            <h2 id="confirmModalTitle">Confirmation</h2>
+            <p id="confirmModalText">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="confirm-modal-actions">
+                <button type="button" id="confirmModalCancel" class="confirm-modal-btn cancel-btn">Annuler</button>
+                <button type="button" id="confirmModalConfirm" class="confirm-modal-btn confirm-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Intercept delete reservation forms
+            const deleteReservationForms = document.querySelectorAll('.confirm-delete-reservation-form');
+            deleteReservationForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (window.showCustomConfirm) {
+                        window.showCustomConfirm(
+                            'Supprimer la réservation',
+                            'Êtes-vous sûr de vouloir supprimer cette réservation ? Cette action est irréversible.',
+                            () => form.submit()
+                        );
+                    } else if (confirm('Êtes-vous sûr de vouloir supprimer cette réservation ?')) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

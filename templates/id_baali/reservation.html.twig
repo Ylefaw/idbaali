@@ -1,0 +1,264 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Réservation{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/reservationstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="reservation-container">
+                <h1>Réserver un créneau</h1>
+                <p class="reservation-hint">Renseignez vos informations, choisissez la durée, puis sélectionnez un créneau disponible (8h–18h, du lundi au vendredi).</p>
+
+                <form id="reservationForm" method="post" action="{{ path('app_reservation') }}">
+                    <input type="hidden" name="reservation_submit" value="1">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label for="nom">Nom</label>
+                            <input type="text" id="nom" name="nom" placeholder="Votre nom" required value="{{ formData.nom }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="prenom">Prénom</label>
+                            <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" required value="{{ formData.prenom }}">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label for="type">Type de rendez-vous</label>
+                            <select id="type" name="type" required>
+                                <option value="">Sélectionnez le type</option>
+                                <option value="événements" {% if formData.type == 'événements' %}selected{% endif %}>Événements</option>
+                                <option value="clients" {% if formData.type == 'clients' %}selected{% endif %}>Clients / Prestations</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dureeSelect">Durée souhaitée</label>
+                            <select id="dureeSelect" name="duree" required>
+                                <option value="30" {% if formData.duree == '30' %}selected{% endif %}>30 minutes</option>
+                                <option value="60" {% if formData.duree == '60' or formData.duree == '' %}selected{% endif %}>1 heure</option>
+                                <option value="90" {% if formData.duree == '90' %}selected{% endif %}>1h30</option>
+                                <option value="120" {% if formData.duree == '120' %}selected{% endif %}>2 heures</option>
+                                <option value="150" {% if formData.duree == '150' %}selected{% endif %}>2h30</option>
+                                <option value="180" {% if formData.duree == '180' %}selected{% endif %}>3 heures</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motif">Motif de la réservation</label>
+                        <textarea id="motif" name="motif" rows="3" placeholder="Décrivez succinctement le motif de votre réservation (ex: Cadrage de site vitrine, Organisation de séminaire...)" required>{{ formData.motif }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Créneaux disponibles <span id="refreshIndicator" class="refresh-indicator"></span></label>
+                        <div class="slot-picker-wrapper">
+                            <!-- Day Slider -->
+                            <div id="daySelector" class="day-selector">
+                                <p class="loading-text">Chargement des jours...</p>
+                            </div>
+                            <!-- Time Slots Grid -->
+                            <div id="timeSelector">
+                                <p class="select-day-prompt">Veuillez d'abord sélectionner un jour.</p>
+                            </div>
+                        </div>
+                        <input type="hidden" name="creneau_id" id="creneauIdInput" value="{{ formData.creneau_id }}">
+                    </div>
+
+                    <button type="submit" class="btn-submit-orange" id="submitBtn" disabled>Confirmer la réservation</button>
+                </form>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const apiUrl = '{{ path('api_creneaux_disponibles') }}';
+        const selectedCreneauId = '{{ formData.creneau_id }}';
+        let groupedCreneaux = {};
+        let selectedDay = null;
+        let refreshTimer = null;
+
+        function groupCreneaux(creneaux) {
+            groupedCreneaux = {};
+            creneaux.forEach(c => {
+                // c.horaire format is "YYYY-MM-DDTHH:MM:SS..."
+                const dateKey = c.horaire.split('T')[0];
+                if (!groupedCreneaux[dateKey]) {
+                    groupedCreneaux[dateKey] = [];
+                }
+                groupedCreneaux[dateKey].push(c);
+            });
+        }
+
+        function formatFrenchDay(dateStr) {
+            const date = new Date(dateStr);
+            const days = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+            const months = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+            return {
+                name: days[date.getDay()],
+                num: date.getDate(),
+                month: months[date.getMonth()]
+            };
+        }
+
+        function renderDays() {
+            const dayContainer = document.getElementById('daySelector');
+            const timeContainer = document.getElementById('timeSelector');
+            const submitBtn = document.getElementById('submitBtn');
+            const hiddenInput = document.getElementById('creneauIdInput');
+
+            dayContainer.innerHTML = '';
+            
+            const days = Object.keys(groupedCreneaux).sort();
+
+            if (!days.length) {
+                dayContainer.innerHTML = '<p class="no-slots">Aucun jour disponible.</p>';
+                timeContainer.innerHTML = '<p class="no-slots">Aucun créneau disponible pour cette durée.</p>';
+                hiddenInput.value = '';
+                submitBtn.disabled = true;
+                return;
+            }
+
+            // Restore selection or select first day
+            if (!selectedDay || !groupedCreneaux[selectedDay]) {
+                let foundDay = null;
+                for (const d of days) {
+                    if (groupedCreneaux[d].some(c => c.id == selectedCreneauId)) {
+                        foundDay = d;
+                        break;
+                    }
+                }
+                selectedDay = foundDay || days[0];
+            }
+
+            days.forEach(d => {
+                const formatted = formatFrenchDay(d);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'day-btn' + (selectedDay === d ? ' selected' : '');
+                btn.innerHTML = `
+                    <span class="day-name">${formatted.name}</span>
+                    <span class="day-num">${formatted.num}</span>
+                    <span class="day-month">${formatted.month}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedDay = d;
+                    renderTimes();
+                });
+                dayContainer.appendChild(btn);
+            });
+
+            renderTimes();
+        }
+
+        function renderTimes() {
+            const timeContainer = document.getElementById('timeSelector');
+            const hiddenInput = document.getElementById('creneauIdInput');
+            const submitBtn = document.getElementById('submitBtn');
+
+            timeContainer.innerHTML = '';
+
+            if (!selectedDay || !groupedCreneaux[selectedDay]) {
+                timeContainer.innerHTML = '<p class="select-day-prompt">Veuillez d\'abord sélectionner un jour.</p>';
+                return;
+            }
+
+            const slots = groupedCreneaux[selectedDay];
+            const grid = document.createElement('div');
+            grid.className = 'time-grid';
+
+            slots.forEach(c => {
+                // Parse time from ISO string to ensure consistency
+                const date = new Date(c.horaire);
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                const timeStr = `${hours}:${minutes}`;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'time-btn' + (hiddenInput.value == c.id ? ' selected' : '');
+                btn.textContent = timeStr;
+                
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    hiddenInput.value = c.id;
+                    submitBtn.disabled = false;
+                });
+                grid.appendChild(btn);
+            });
+
+            timeContainer.appendChild(grid);
+
+            // Re-evaluate submit button state
+            const currentSelected = slots.some(c => c.id == hiddenInput.value);
+            if (currentSelected) {
+                submitBtn.disabled = false;
+            } else {
+                if (hiddenInput.value) {
+                    let found = false;
+                    Object.keys(groupedCreneaux).forEach(d => {
+                        if (groupedCreneaux[d].some(c => c.id == hiddenInput.value)) {
+                            found = true;
+                        }
+                    });
+                    if (!found) {
+                        hiddenInput.value = '';
+                        submitBtn.disabled = true;
+                    }
+                } else {
+                    submitBtn.disabled = true;
+                }
+            }
+        }
+
+        async function loadCreneaux() {
+            const duree = document.getElementById('dureeSelect').value;
+            const indicator = document.getElementById('refreshIndicator');
+            indicator.textContent = '⟳';
+
+            try {
+                const res = await fetch(`${apiUrl}?duree=${duree}`);
+                const data = await res.json();
+                groupCreneaux(data);
+                renderDays();
+            } catch (e) {
+                document.getElementById('daySelector').innerHTML = '';
+                document.getElementById('timeSelector').innerHTML = '<p class="no-slots">Erreur lors du chargement des créneaux.</p>';
+            }
+
+            indicator.textContent = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dureeSelect = document.getElementById('dureeSelect');
+            dureeSelect.addEventListener('change', () => {
+                document.getElementById('creneauIdInput').value = '';
+                document.getElementById('submitBtn').disabled = true;
+                selectedDay = null;
+                loadCreneaux();
+            });
+
+            loadCreneaux();
+            refreshTimer = setInterval(loadCreneaux, 20000);
+        });
+    </script>
+{% endblock %}

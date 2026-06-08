@@ -1,0 +1,31 @@
+<div class="modal-overlay {% if show_login_modal is defined and show_login_modal %}active{% endif %}" id="loginModal">
+    <div class="login-card">
+        <button type="button" class="close-modal" id="closeLogin">&times;</button>
+        <h2>Connexion</h2>
+
+        {% if login_error is defined and login_error %}
+            <div class="form-error">{{ login_error.messageKey|trans(login_error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <form class="login-form" method="post" action="{{ path('app_login') }}">
+            <input type="email" name="_username" placeholder="Nom d'utilisateur ou Email" required value="{{ last_username|default('') }}">
+            <input type="password" name="_password" placeholder="Mot de passe" required>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            {% if target_path is defined and target_path %}
+                <input type="hidden" name="_target_path" value="{{ target_path }}">
+            {% else %}
+                <input type="hidden" name="_target_path" value="{{ app.request.uri }}">
+            {% endif %}
+            <button type="submit" class="btn-submit-orange">Se connecter</button>
+        </form>
+
+        <div class="separator-text">ou</div>
+
+        <button class="google-login-btn">
+            <img src="/media/google.png" alt="Google">
+            Se connecter avec Google
+        </button>
+
+        <p class="switch-auth">Pas encore de compte ? <a href="{{ path('app_signup') }}">Créer un compte</a></p>
+    </div>
+</div>

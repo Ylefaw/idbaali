@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Confirmation{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="/css/reservationstyle.css">
+{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        {% include 'components/header.html.twig' %}
+        {% include 'components/navigation.html.twig' %}
+
+        <main class="main-content">
+            <div class="reservation-container">
+                <h1>Confirmer votre réservation</h1>
+                <p>Rendez-vous du <strong>{{ appointment.horaire|date('d/m/Y à H:i') }}</strong> ({{ appointment.duree }} min)</p>
+                <p>Entrez le code de confirmation envoyé par e-mail :</p>
+
+                <form method="post">
+                    <div class="form-group">
+                        <label>Code OTP</label>
+                        <input type="text" name="otp_code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required autofocus>
+                    </div>
+                    <button type="submit" class="btn-submit-orange">Valider</button>
+                </form>
+            </div>
+        </main>
+    </div>
+{% endblock %}

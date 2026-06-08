@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ID Baali - Historique{% endblock %}
+
+{% block body %}
+    <div class="page-wrapper">
+        <header class="main-header">
+            <div class="header-container">
+                <button class="burger-menu" id="burgerBtn" aria-label="Ouvrir le menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div class="logo-container">
+                    <a href="{{ path('app_i_d_baali') }}"><img src="/media/Logo ID Baali.JPG" alt="ID Baali Logo" class="logo-img"></a>
+                </div>
+                <div class="header-actions">
+                    <a href="{{ path('app_faq') }}" class="action-icon question-icon">
+                        <img src="/media/question.png" alt="Aide">
+                    </a>
+                    <div class="language-selector" id="langSelector">
+                        <button class="lang-btn">FR <span class="arrow-down"></span></button>
+                        <div class="lang-dropdown">
+                            <a href="#" data-lang="en">EN</a>
+                            <a href="#" data-lang="fr" class="active">FR</a>
+                            <a href="#" data-lang="de">DE</a>
+                        </div>
+                    </div>
+                    {% if app.user %}
+                        <a href="/logout" class="logout-link">
+                            Déconnexion
+                            <span class="logout-email">{{ app.user.email }}</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ path('app_signup') }}" class="action-icon user-icon">
+                            <img src="/media/utilisateur.png" alt="Compte">
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li><a href="{{ path('app_administration') }}" class="admin-link" style="color: #FF7F32 !important;">Administration</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="reservation-container">
+                <h1>Historique</h1>
+                <p style="color:#fff; max-width:860px; margin:0 auto;">Cette page reprend la structure du site ID Baali et sert de section historique. Vous pouvez la personnaliser davantage avec vos éléments clés, réalisations ou témoignages.</p>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-socials">
+                    <a href="#" target="_blank"><img src="/media/facebook.png" alt="Facebook"></a>
+                    <a href="#" target="_blank"><img src="/media/instagram.png" alt="Instagram"></a>
+                    <a href="#" target="_blank"><img src="/media/linkedin.png" alt="LinkedIn"></a>
+                    <a href="#" target="_blank"><img src="/media/x.png" alt="X (Twitter)"></a>
+                </div>
+                <div class="footer-links-grid">
+                    <div class="footer-col">
+                        <h3>Informations légales</h3>
+                        <ul>
+                            <li><a href="#">Mentions légales</a></li>
+                            <li><a href="#">Politique de confidentialité</a></li>
+                            <li><a href="{{ path('app_faq') }}">FAQ</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col">
+                        <h3>Cookies</h3>
+                        <ul>
+                            <li><a href="#">Politique de cookies</a></li>
+                            <li><a href="#">Préférence des cookies</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-col adresse-col">
+                        <h3>Adresse</h3>
+                        <p>35 Boulevard Anatole France<br>Saint-Denis, 93200</p>
+                    </div>
+                </div>
+                <div class="footer-copyright">
+                    <p>&copy; ID Baali - Tous droits réservés</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <aside class="mobile-aside" id="mobileAside">
+        <div class="aside-header">
+            <button class="close-aside" id="closeAsideBtn">&times;</button>
+        </div>
+        <nav class="aside-nav">
+            <ul>
+                <li><a href="{{ path('app_reservation') }}">Réserver</a></li>
+                <li><a href="{{ path('app_realisation') }}">Rendez-vous</a></li>
+                <li><a href="{{ path('app_utilisateur') }}">Utilisateur</a></li>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+                {% if app.user and 'ROLE_ADMIN' in app.user.roles %}
+                    <li class="separator"></li>
+                    <li><a href="{{ path('app_administration') }}" style="color: #FF7F32 !important;">🔧 Administration</a></li>
+                {% endif %}
+                <li class="separator"></li>
+                {% if app.user %}
+                    <li><a href="/logout">Déconnexion</a></li>
+                {% else %}
+                    <li><a href="{{ path('app_signup') }}">Mon Compte</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+                <li><a href="{{ path('app_faq') }}">Aide</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <div class="aside-overlay" id="asideOverlay"></div>
+{% endblock %}

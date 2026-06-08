@@ -1,0 +1,259 @@
+{% extends "base.html.twig" %}
+
+{% block title %}ID Baali - Gestion des Utilisateurs{% endblock %}
+
+{% block content %}
+<div class="admin-users">
+    <div class="admin-container">
+        <h1>Gestion des Utilisateurs</h1>
+
+        <!-- Créer un nouvel utilisateur -->
+        <div class="create-user-section">
+            <h2>Créer un Nouvel Utilisateur</h2>
+            <form method="POST" class="create-user-form">
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe:</label>
+                    <input type="password" id="password" name="password" required minlength="8">
+                    <small>Minimum 8 caractères</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Rôle:</label>
+                    <select id="role" name="role">
+                        <option value="ROLE_USER">Utilisateur Standard</option>
+                        <option value="ROLE_ADMIN">Administrateur</option>
+                    </select>
+                </div>
+
+                <button type="submit" name="create_user" class="btn-create">Créer l'Utilisateur</button>
+            </form>
+        </div>
+
+        <!-- Liste des utilisateurs -->
+        <div class="users-list-section">
+            <h2>Liste des Utilisateurs ({{ users|length }})</h2>
+
+            {% if users|length > 0 %}
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Rôle</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usr in users %}
+                            <tr>
+                                <td>{{ usr.email }}</td>
+                                <td>
+                                    <span class="role-badge {% if 'ROLE_ADMIN' in usr.roles %}role-admin{% else %}role-user{% endif %}">
+                                        {% if 'ROLE_ADMIN' in usr.roles %}Admin{% else %}Utilisateur{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" class="inline-form" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        <input type="hidden" name="delete_user_id" value="{{ usr.id }}">
+                                        <button type="submit" class="btn-delete">Supprimer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun utilisateur trouvé.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-users {
+    padding: 40px 20px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(20, 24, 33, 0.8));
+    min-height: calc(100vh - 200px);
+}
+
+.admin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.admin-users h1 {
+    color: var(--primary-orange);
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+    text-shadow: 0 0 15px rgba(255, 126, 41, 0.5);
+}
+
+.admin-users h2 {
+    color: var(--primary-orange);
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    margin-top: 30px;
+}
+
+.create-user-section {
+    background: rgba(30, 34, 45, 0.9);
+    border: 1px solid rgba(255, 119, 34, 0.2);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 40px;
+}
+
+.create-user-form {
+    display: grid;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px;
+    background: rgba(10, 14, 20, 0.8);
+    border: 1px solid rgba(255, 119, 34, 0.3);
+    border-radius: 8px;
+    color: white;
+    font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-orange);
+    box-shadow: 0 0 10px rgba(255, 126, 41, 0.3);
+}
+
+.form-group small {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+    margin-top: 5px;
+}
+
+.btn-create {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+}
+
+.btn-create:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+}
+
+.users-list-section {
+    background: rgba(30, 34, 45, 0.9);
+    border: 1px solid rgba(255, 119, 34, 0.2);
+    border-radius: 15px;
+    padding: 30px;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+}
+
+.users-table thead {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.users-table th {
+    padding: 15px;
+    text-align: left;
+    color: var(--primary-orange);
+    font-weight: 700;
+    border-bottom: 2px solid rgba(255, 119, 34, 0.3);
+}
+
+.users-table td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 119, 34, 0.1);
+}
+
+.users-table tbody tr:hover {
+    background: rgba(255, 119, 34, 0.05);
+}
+
+.role-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.role-user {
+    background: rgba(34, 108, 206, 0.3);
+    color: #60a5fa;
+}
+
+.role-admin {
+    background: rgba(255, 119, 34, 0.3);
+    color: var(--primary-orange);
+}
+
+.inline-form {
+    margin: 0;
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.85rem;
+}
+
+.btn-delete:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+}
+
+@media (max-width: 768px) {
+    .admin-users h1 {
+        font-size: 1.8rem;
+    }
+
+    .users-table {
+        font-size: 0.9rem;
+    }
+
+    .users-table th,
+    .users-table td {
+        padding: 10px;
+    }
+
+    .create-user-form {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
