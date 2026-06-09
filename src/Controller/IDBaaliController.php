@@ -105,9 +105,19 @@ final class IDBaaliController extends AbstractController
 
         $categories = $categorieRepository->findVisibleOrderedByOrdre();
 
+        // Questions soumises par l'utilisateur connecté (y compris en attente de modération)
+        $myPendingQuestions = [];
+        if ($user instanceof User) {
+            $myPendingQuestions = $questionRepository->findBy([
+                'auteur' => $user,
+                'moderation' => Question::MODERATION_EN_ATTENTE,
+            ], ['dateCreation' => 'DESC']);
+        }
+
         return $this->render('id_baali/faq.html.twig', [
             'categories' => $categories,
             'user' => $user,
+            'myPendingQuestions' => $myPendingQuestions,
         ]);
     }
 
